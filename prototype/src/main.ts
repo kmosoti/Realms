@@ -1,442 +1,686 @@
 import "./style.css";
-
-type Book = {
-  id: string;
-  title: string;
-  category: string;
-  description: string;
-  theme: string;
-  body?: string;
-};
-type View = "library" | "reading" | "archive" | "atlas" | "studio" | "curators";
-const books: Book[] = [
-  {
-    id: "fabric",
-    title: "FabricO11y",
-    category: "Architecture & engineering",
-    description: "A field guide to seeing the systems we build.",
-    theme: "sage",
-  },
-  {
-    id: "latent",
-    title: "Latent Intelligence",
-    category: "Research monograph",
-    description: "On the patterns that wait beneath the surface.",
-    theme: "lilac",
-  },
-  {
-    id: "layer",
-    title: "Layer Engineering",
-    category: "Principles & practice",
-    description: "A study of boundaries, materials, and change.",
-    theme: "sand",
-  },
-  {
-    id: "celestial",
-    title: "Celestial Mechanics",
-    category: "Mathematics & simulation",
-    description: "Tracing the quiet order of moving bodies.",
-    theme: "blue",
-  },
+import { graphMarkup, mountAtlas, type AtlasView } from "./atlas.js";
+import {
+  editionChapters,
+  fieldNote,
+  isEdition,
+  latestEdition,
+} from "./editions.js";
+import { readSavedState, storageKey, themes } from "./saved-state.js";
+import { books, subjects, links, editions } from "./data.js";
+import { esc, icon, cover, heading, btn } from "./components.js";
+import type {
+  EditionNumber,
+  Destination,
+  Draft,
+  Theme,
+  Monograph,
+} from "./model.js";
+const root = document.querySelector<HTMLElement>("#app")!;
+const destinations: Destination[] = [
+  "Library",
+  "Atlas",
+  "Reader",
+  "Studio",
+  "Archive",
+  "Curators",
 ];
-let view: View = "library";
-let selected = books[0];
-let edition = "Current edition";
-let search = "";
-let studioText = "";
-let studioTitle = "";
-let notice = "";
-const app = document.querySelector<HTMLDivElement>("#app")!;
-const escape = (s: string) =>
-  s.replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ]!,
-  );
-function art(id: string) {
-  if (id === "fabric")
-    return `<svg viewBox="0 0 400 240" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.25" opacity=".63"><path d="M68 54 200 120 332 54M68 186 200 120 332 186M200 54v132"/><circle cx="200" cy="120" r="68" stroke-dasharray="2 5"/></g><g fill="currentColor"><circle cx="68" cy="54" r="8"/><circle cx="200" cy="54" r="8"/><circle cx="332" cy="54" r="8"/><circle cx="200" cy="120" r="10"/><circle cx="68" cy="186" r="8"/><circle cx="200" cy="186" r="8"/><circle cx="332" cy="186" r="8"/></g></svg>`;
-  if (id === "latent")
-    return `<svg viewBox="0 0 400 240" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" opacity=".68">${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M40 ${40 + i * 27} C110 ${18 + i * 27}, 177 ${4 + i * 27}, 214 ${50 + i * 27} S310 ${86 + i * 27}, 360 ${62 + i * 27}"/>`).join("")}</g></svg>`;
-  if (id === "layer")
-    return `<svg viewBox="0 0 400 240" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" opacity=".75">${[0, 1, 2, 3].map((i) => `<path d="M64 ${83 + i * 26} 200 ${28 + i * 26} 336 ${83 + i * 26} 200 ${138 + i * 26}Z"/>`).join("")}</g></svg>`;
-  return `<svg viewBox="0 0 400 240" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" opacity=".8" transform="rotate(-20 200 120)"><ellipse cx="200" cy="120" rx="140" ry="62"/><ellipse cx="200" cy="120" rx="94" ry="41"/><ellipse cx="200" cy="120" rx="47" ry="20"/></g><circle cx="200" cy="120" r="17" fill="currentColor"/><circle cx="313" cy="69" r="8" fill="currentColor"/></svg>`;
-}
-function cover(b: Book, large = false) {
-  return `<span class="cover ${b.theme} ${large ? "cover-large" : ""}" aria-hidden="true">${art(b.id)}</span>`;
-}
-function header() {
-  const navigation = [
-    ["library", "Library"],
-    ["atlas", "Atlas"],
-    ["studio", "Studio"],
-    ["curators", "Curators"],
-  ]
-    .map(
-      ([id, label]) =>
-        `<button data-view="${id}" ${(view === "reading" || view === "archive" ? "library" : view) === id ? 'aria-current="page"' : ""}>${label}</button>`,
-    )
-    .join("");
-  return `<a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header">
-      <div class="header-inner">
-        <button class="brand" data-view="library" aria-label="Realms home">
-          <svg class="brand-mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" aria-hidden="true">
-            <ellipse cx="16" cy="16" rx="12" ry="12" />
-            <ellipse cx="16" cy="16" rx="15" ry="6" transform="rotate(-35 16 16)" />
-            <ellipse cx="16" cy="16" rx="5" ry="12" transform="rotate(-25 16 16)" />
-            <circle cx="16" cy="4" r="1.6" fill="currentColor" />
-            <circle cx="21" cy="16" r="1.6" fill="currentColor" />
-          </svg>
-          <span>Realms</span>
-        </button>
-        <nav aria-label="Main navigation">${navigation}</nav>
-      </div>
-    </header>`;
-}
-function footer() {
-  return `<footer>Realms prototype · Sample content</footer>`;
-}
-function libraryResults() {
-  const filtered = books.filter((b) =>
-    (b.title + " " + b.category + " " + b.description)
-      .toLowerCase()
-      .includes(search.toLowerCase()),
-  );
-  if (filtered.length === 0) {
-    return `<p class="empty" role="status">No titles match “${escape(search)}”.</p>`;
-  }
+const saved = readSavedState();
+let page: Destination = "Library",
+  query = "",
+  category = "All",
+  focus = "evidence",
+  scope = "all",
+  edition: EditionNumber = latestEdition,
+  archiveEdition: EditionNumber = latestEdition,
+  lens = "Editorial",
+  draft: Draft = {
+    id: "",
+    title: "",
+    subjects: ["evidence", "verification"],
+    summary: "",
+  },
+  status = "";
+let cameraView: AtlasView = "tilted";
+let atlasScene: ReturnType<typeof mountAtlas> | undefined;
 
-  const cards = filtered.map(
-    (book) => `
-    <button class="book-card" data-book="${book.id}" aria-label="Read ${escape(book.title)}">
-      ${cover(book)}
-      <span class="book-meta">
-        <strong>${escape(book.title)}</strong>
-        <span class="book-category">${escape(book.category)}</span>
-      </span>
-    </button>`,
+const getBook = () => books.find((b) => b.id === saved.bookId)!;
+function persist() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(saved));
+  } catch {
+    status = "Local storage unavailable. Changes last only for this session.";
+  }
+}
+function restoreControl(action: string, value: string) {
+  const selector = `[data-action="${action}"]${value ? `[data-value="${CSS.escape(value)}"]` : ""}`;
+  root.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
+}
+function navigate(next: Destination, message = "") {
+  page = next;
+  if (next === "Archive") archiveEdition = edition;
+  status = message;
+  if (
+    next === "Atlas" &&
+    scope === "book" &&
+    !getBook().subjects.includes(focus)
+  )
+    focus = getBook().subjects[0];
+  render();
+  window.scrollTo({ top: 0, behavior: "instant" });
+  document.querySelector<HTMLElement>("#main")?.focus({ preventScroll: true });
+}
+function openBook(id: string) {
+  if (books.some((b) => b.id === id)) {
+    if (saved.bookId !== id) saved.chapter = 0;
+    saved.bookId = id;
+    edition = latestEdition;
+    persist();
+    navigate("Reader");
+  }
+}
+function newDraft() {
+  draft = {
+    id: "",
+    title: "",
+    subjects: ["evidence", "verification"],
+    summary: "",
+  };
+  navigate("Studio");
+}
+function nav() {
+  return `<header class="site-header"><div class="header-inner"><button type="button" data-action="nav" data-value="Library" class="brand">${icon("globe")}<span>Realms</span></button><nav aria-label="Primary navigation" class="nav-list">${destinations.map((d) => `<button type="button" class="nav-item ${page === d ? "active" : ""}" data-action="nav" data-value="${d}" ${page === d ? 'aria-current="page"' : ""}>${icon(d.toLowerCase())}<span>${d === "Reader" ? "Reading room" : d}</span></button>`).join("")}</nav><div class="header-tools"><label class="theme-label" for="theme">${icon("sun")}<span class="sr-only">Theme</span></label><select id="theme" aria-label="Theme" class="theme-select">${themes.map((t) => `<option value="${t}" ${saved.theme === t ? "selected" : ""}>${t[0].toUpperCase() + t.slice(1)}</option>`).join("")}</select></div></div></header>`;
+}
+function card(b: Monograph) {
+  return `<button type="button" class="book-card" data-action="open-book" data-value="${b.id}"><div class="cover" style="--cover:${b.color}">${cover(b)}</div><div class="book-meta"><div class="flex items-center justify-between gap-2"><span class="eyebrow" style="--accent-local:${b.ink}">${b.kind}</span>${saved.bookmarks.includes(b.id) ? icon("bookmark") : ""}</div><h3>${esc(b.name)}</h3><p class="muted text-sm">${esc(b.subtitle)}</p><div class="byline">${icon(b.curator === "AI curator" ? "bot" : "user")}<span>${esc(b.curator)}</span><span class="byline-right">${b.chapters.length} chapters</span></div></div></button>`;
+}
+function matching() {
+  return books.filter(
+    (b) =>
+      (category === "All" ||
+        category === b.kind ||
+        (category === "Bookmarked" && saved.bookmarks.includes(b.id))) &&
+      `${b.name} ${b.subtitle} ${b.kind} ${b.curator} ${subjects
+        .filter((s) => b.subjects.includes(s.id))
+        .map((s) => s.name)
+        .join(" ")}`
+        .toLowerCase()
+        .includes(query.toLowerCase()),
   );
-  return `<div class="book-grid grid grid-cols-1 sm:grid-cols-2">${cards.join("")}</div>`;
+}
+function libraryCards() {
+  const result = matching();
+  return `<div class="section-line"><h2>Monographs</h2><span class="muted text-sm">${result.length} works</span></div><div class="book-grid">${result.map(card).join("")}</div>${result.length ? "" : '<p class="empty">No matching monographs. Try a different search.</p>'}`;
 }
 function library() {
-  return `<main id="main" tabindex="-1" class="library">
-    <div class="library-heading">
-      <div>
-        <h1>The library</h1>
-        <p>A universe of knowledge. Many perspectives.</p>
-      </div>
-      <button class="primary-button" data-view="studio">New Monograph</button>
-    </div>
-    <div class="search-wrap">
-      <label for="search">Search the library</label>
-      <input id="search" type="search" placeholder="Search titles or subjects" value="${escape(search)}">
-    </div>
-    <div id="library-results">${libraryResults()}</div>
-  </main>`;
+  const b = getBook();
+  return `${heading("Library / My monographs", "The library", "A universe of knowledge. Many perspectives.", btn("New monograph", "new-draft", { icon: "plus", primary: true }))}<section class="resume-panel"><div><p class="eyebrow flex items-center gap-2">${icon("reader")} Continue reading</p><h2>${esc(b.name)}</h2><p class="muted text-sm">${esc(b.chapters[Math.min(saved.chapter, b.chapters.length - 1)].title)} · Chapter ${saved.chapter + 1} of ${b.chapters.length}</p><div class="progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="${b.chapters.length}" aria-valuenow="${saved.chapter + 1}"><span style="width:${((saved.chapter + 1) / b.chapters.length) * 100}%"></span></div></div>${btn("Resume reading", "read-edition", { value: String(latestEdition), icon: "arrow" })}</section><section class="library-tools"><label class="search-box">${icon("search")}<input id="query" type="search" placeholder="Search monographs, subjects, curators…" aria-label="Search monographs" value="${esc(query)}"></label><div class="filter-row" role="group" aria-label="Filter monographs">${["All", "Engineering", "Research", "Science", "Bookmarked"].map((c) => `<button class="chip ${category === c ? "selected" : ""}" data-action="category" data-value="${c}" aria-pressed="${category === c}">${c}</button>`).join("")}</div></section><section id="books-section">${libraryCards()}</section>${saved.drafts.length ? `<section class="draft-list"><div class="section-line"><h2>Your drafts</h2><span class="muted text-sm">${saved.drafts.length} unpublished</span></div>${saved.drafts.map((d) => `<button class="draft-row" data-action="edit-draft" data-value="${esc(d.id)}"><div><p class="eyebrow">Draft</p><h3>${esc(d.title)}</h3><p class="muted text-sm">${d.subjects.length} selected concepts</p></div>${icon("arrow")}</button>`).join("")}</section>` : ""}`;
 }
-const narratives: Record<string, [string, string, string]> = {
-  fabric: [
-    "Seeing the whole",
-    "A system is never only its parts. It is also the paths between them, the signals they exchange, and the questions we learn to ask of them.",
-    "Observability begins with a change in attention. Instead of looking for a single perfect view, we gather partial perspectives and let their relationships tell a richer story.",
-  ],
-  latent: [
-    "Patterns beneath the surface",
-    "Some ideas are visible only through their effects. A pattern emerges across many small observations, long before it has a name.",
-    "To study intelligence is to hold space for uncertainty. Each model is a lens, useful in some light and incomplete in another.",
-  ],
-  layer: [
-    "Where things meet",
-    "Layers let a complex system be understood one boundary at a time. Each boundary is both a separation and a place of exchange.",
-    "Good layers make change possible without hiding its consequences. Their value lies in the relationships they clarify.",
-  ],
-  celestial: [
-    "A moving order",
-    "The night sky appears still only when we choose a short enough moment. Look longer and every point belongs to a motion.",
-    "A model of the heavens is an invitation to trace those motions, to see how a small change can travel through an orbit.",
-  ],
-};
-const earlierIntroductions: Record<string, string> = {
-  fabric:
-    "The first pass catalogs the independent signals available to a reviewer. A later edition follows the links between those signals.",
-  latent:
-    "This edition asks which regularities remain visible when we change how observations are represented.",
-  layer:
-    "The initial sketch treats a layer as a boundary around a particular kind of decision.",
-  celestial:
-    "This edition begins with a single orbit and examines how its apparent shape changes with the observer’s frame.",
-};
-
-function reading() {
-  const work = selected;
-  const draft = work.body !== undefined;
-  const previous = edition === "Previous edition";
-  const hasSharedNote = work.id === "fabric" || work.id === "latent";
-  const [section, lead, claim] = narratives[work.id] ?? [
-    "Opening",
-    work.body ?? "",
-    "",
-  ];
-  const related = books
-    .filter((book) => book.id !== work.id && book.body === undefined)
-    .slice(0, 2)
-    .map((book) => {
-      const sharesNote =
-        hasSharedNote && (book.id === "fabric" || book.id === "latent");
-      return `<button class="related" data-book="${book.id}">
-        <span>
-          <strong>${escape(book.title)}</strong>
-          <small>${sharesNote ? "Shares the field note" : "Related by theme"}</small>
-        </span>
-      </button>`;
-    })
-    .join("");
-
-  return `<main id="main" tabindex="-1" class="inner-page">
-    <div class="breadcrumbs">
-      <button data-view="library">Library</button>
-      <span aria-hidden="true">/</span>
-      <span>Reading room</span>
+function reader() {
+  const book = getBook();
+  const chapters = editionChapters(book, edition);
+  const index = edition === latestEdition ? saved.chapter : 0;
+  const chapter = chapters[index];
+  const topic = subjects.find((subject) => subject.id === book.subjects[0])!;
+  const hasFieldNote = book.id === "fabric" || book.id === "latent";
+  const note = fieldNote(edition);
+  const notes = saved.annotations.filter(
+    (annotation) =>
+      annotation.book === book.id &&
+      annotation.chapter === index &&
+      (annotation.edition ?? latestEdition) === edition,
+  );
+  return `
+    <div class="reader-top">
+      ${btn("Library", "nav", { value: "Library", icon: "back" })}
+      <div class="flex items-center gap-2">
+        ${btn(saved.bookmarks.includes(book.id) ? "Bookmarked" : "Bookmark", "bookmark", { icon: "bookmark" })}
+        ${btn(`Edition ${edition}`, "nav", { value: "Archive", icon: "history" })}
+      </div>
     </div>
-    <div class="reading-layout">
-      <article>
-        <div class="eyebrow">${escape(work.category)}</div>
-        <h1>${escape(work.title)}</h1>
-        <p class="reading-deck">${escape(draft ? "Draft in this session" : work.description)}</p>
-        <div class="reading-byline">
-          ${
-            draft
-              ? "<span>Curator <strong>You</strong></span>"
-              : `<span>Curator <button data-view="curators">Realms editorial</button></span>
-               <span><strong>${escape(edition)}</strong></span>
-               <button data-view="archive">View archive</button>`
-          }
+    <section class="reader-hero" style="--cover:${book.color}">
+      <div>
+        <p class="eyebrow">${esc(book.kind)}</p>
+        <h1>${esc(book.name)}</h1>
+        <p class="reader-subtitle">${esc(book.subtitle)}</p>
+        <p class="muted text-sm">${esc(book.curator)} · ${edition === latestEdition ? "Living edition" : `Edition ${edition}`}</p>
+      </div>
+      <div class="hero-cover">${cover(book)}</div>
+    </section>
+    <div class="reader-grid">
+      <aside class="toc" aria-label="Reading controls">
+        <p class="eyebrow">Contents</p>
+        ${chapters
+          .map(
+            (item, i) => `
+          <button class="toc-item ${i === index ? "active" : ""}" data-action="chapter" data-value="${i}"
+            ${i === index ? 'aria-current="location"' : ""}><span class="muted">${i + 1}</span>${esc(item.title)}</button>
+        `,
+          )
+          .join("")}
+        <p class="eyebrow mt-6">Reading lens</p>
+        <div class="lens-list" role="group" aria-label="Reading lens">
+          ${["Editorial", "Semantic", "Evidence", "Minimal"]
+            .map(
+              (mode) => `
+            <button class="chip" data-action="lens" data-value="${mode}" aria-pressed="${lens === mode}">${mode}</button>
+          `,
+            )
+            .join("")}
         </div>
-        <div class="reading-art">${cover(work, true)}</div>
-        <div class="article-body">
-          <h2>${previous ? "Earlier introduction" : escape(section)}</h2>
-          <p class="lead">${escape(previous ? earlierIntroductions[work.id] : lead)}</p>
+      </aside>
+      <article class="reading-paper">
+        <p class="eyebrow">Chapter ${index + 1}</p>
+        <h2>${esc(chapter.title)}</h2>
+        <div class="prose-copy">
+          ${chapter.body.map((paragraph) => `<p>${esc(paragraph)}</p>`).join("")}
+          ${lens !== "Minimal" && hasFieldNote ? '<a class="text-link" href="#field-note">Shared field note</a>' : ""}
+        </div>
+        ${
+          lens !== "Minimal"
+            ? `
           ${
-            !previous && claim
-              ? `<p>${escape(claim)}
-            ${hasSharedNote ? '<button id="claim" class="citation" data-action="source" aria-label="Go to source note 1">[1]</button>' : ""}
-          </p>`
+            hasFieldNote
+              ? `
+            <section class="transclusion" id="field-note" tabindex="-1">
+              <p class="eyebrow">Sample artifact · Revision ${note.revision}</p>
+              <h3>Shared field note</h3>
+              <p>${esc(note.text)}</p>
+              <p class="muted text-sm">Shared by FabricO11y and Latent Intelligence.</p>
+            </section>
+          `
               : ""
           }
-        </div>
-      </article>
-      ${
-        draft
-          ? ""
-          : `<aside class="reading-aside" aria-label="Reading context">
+          ${
+            lens !== "Evidence"
+              ? `
+            <div class="transclusion">
+              <p class="eyebrow">Connected concept</p>
+              <button class="text-link" data-action="concept" data-value="${topic.id}">${esc(topic.name)} ${icon("arrow")}</button>
+              <p>${esc(topic.description)}</p>
+            </div>
+          `
+              : hasFieldNote
+                ? ""
+                : '<p class="muted text-sm mt-6">This sample chapter has no attached evidence.</p>'
+          }
+          ${
+            lens === "Semantic"
+              ? `
+            <p class="eyebrow mt-6">Concepts in this work</p>
+            <div class="filter-row">
+              ${book.subjects
+                .map(
+                  (
+                    id,
+                  ) => `<button class="chip" data-action="concept" data-value="${id}">
+                ${esc(subjects.find((subject) => subject.id === id)!.name)}</button>`,
+                )
+                .join("")}
+            </div>
+          `
+              : ""
+          }
+        `
+            : ""
+        }
         ${
-          hasSharedNote
-            ? `<div class="aside-block" id="source-note" tabindex="-1">
-          <div class="eyebrow">Sources</div>
-          <h3>Shared field note</h3>
-          <p>Sample artifact · Revision ${previous ? "0.1" : "0.2"}</p>
-          <p>${
-            previous
-              ? "Compare signal coverage across the two service paths."
-              : "The second pass records which observations come from the same service path."
-          }</p>
-          <p>Shared by FabricO11y and Latent Intelligence.</p>
-          ${previous ? "" : '<a href="#claim" class="source-return">Return to claim</a>'}
+          chapters.length > 1
+            ? `<div class="chapter-controls">
+          ${btn("Previous", "chapter", { value: String(index - 1), icon: "back", disabled: index === 0 })}
+          ${btn("Next chapter", "chapter", { value: String(index + 1), icon: "arrow", disabled: index === chapters.length - 1 })}
         </div>`
             : ""
         }
-        <div class="aside-block" id="related">
-          <h3>Related works</h3>
-          ${related}
-        </div>
+      </article>
+      ${
+        lens === "Minimal"
+          ? ""
+          : `<aside class="marginalia" aria-label="Annotations and backlinks">
+        <p class="eyebrow">Marginalia</p>
+        ${notes
+          .map(
+            (annotation) => `<div class="annotation">
+          <p>${esc(annotation.text)}</p>
+          <button data-action="delete-note" data-value="${esc(annotation.id)}"
+            class="small-link" aria-label="Delete annotation">Remove</button>
+        </div>`,
+          )
+          .join("")}
+        <form id="annotation-form">
+          <label for="annotation" class="sr-only">New annotation</label>
+          <textarea id="annotation" rows="3" placeholder="Record a thought…" maxlength="2000" required></textarea>
+          <button class="btn" type="submit">Add annotation</button>
+        </form>
+        <div class="aside-separator"></div>
+        <p class="eyebrow">Backlinks</p>
+        ${book.subjects
+          .map(
+            (
+              id,
+            ) => `<button class="side-link" data-action="concept" data-value="${id}">
+          <span>${esc(subjects.find((subject) => subject.id === id)!.name)}</span>${icon("arrow")}</button>`,
+          )
+          .join("")}
       </aside>`
       }
-    </div>
-  </main>`;
+    </div>`;
 }
 
-function archive() {
-  const editions = [
-    ["Current edition", "Latest sample revision"],
-    ["Previous edition", "Earlier sample revision"],
-  ];
-  const rows = editions.map(
-    ([name, description]) => `
-    <button class="edition-row" data-edition="${name}">
-      <span>
-        <strong>${name}</strong>
-        <small>${description}</small>
-      </span>
-      <span class="edition-status">${edition === name ? "Selected" : "Read edition"}</span>
-    </button>`,
-  );
-  return `<main id="main" tabindex="-1" class="inner-page narrow">
-    <div class="breadcrumbs">
-      <button data-view="library">Library</button>
-      <span aria-hidden="true">/</span>
-      <button data-view="reading">${escape(selected.title)}</button>
-    </div>
-    <h1>Edition archive</h1>
-    <p class="page-intro">Browse the published sample revisions of ${escape(selected.title)}.</p>
-    ${rows.join("")}
-  </main>`;
+function graphScope() {
+  const book = getBook();
+  const visible =
+    scope === "book"
+      ? subjects.filter((subject) => book.subjects.includes(subject.id))
+      : subjects;
+  const visibleIds = new Set(visible.map((subject) => subject.id));
+  const edges = links.filter((edge) => edge.every((id) => visibleIds.has(id)));
+  return { visible, edges };
 }
 
 function atlas() {
-  const nodes = books.slice(0, 4).map(
-    (book, index) => `
-    <button class="atlas-node node-${index}" data-book="${book.id}">${escape(book.title)}</button>`,
+  const { visible, edges } = graphScope();
+  const selected =
+    visible.find((subject) => subject.id === focus) ?? visible[0];
+  const relatedWorks = books.filter((book) =>
+    book.subjects.includes(selected.id),
   );
-  return `<main id="main" tabindex="-1" class="inner-page">
-    <h1>The atlas</h1>
-    <p class="page-intro">Follow a shared subject to a Monograph.</p>
-    <div class="atlas-grid">
-      <div class="atlas-visual" aria-label="Monographs connected by shared themes">
-        <div class="atlas-lines" aria-hidden="true">
-          <svg viewBox="0 0 600 400" preserveAspectRatio="none">
-            <path d="M300 200 120 90M300 200 480 85M300 200 130 315M300 200 480 310M120 90 480 85" />
-          </svg>
-        </div>
-        <div class="atlas-center">Shared themes</div>
-        ${nodes.join("")}
+  const neighbours = edges
+    .filter((edge) => edge.includes(selected.id))
+    .map(([a, b]) => (a === selected.id ? b : a));
+
+  return `
+    ${heading("Realms / Knowledge atlas", "The atlas", "Follow the connections between ideas.")}
+    <div class="atlas-controls">
+      <div class="filter-row" role="group" aria-label="Graph scope">
+        <button class="chip" data-action="scope" data-value="all" aria-pressed="${scope === "all"}">All knowledge</button>
+        <button class="chip" data-action="scope" data-value="book" aria-pressed="${scope === "book"}">Current monograph</button>
       </div>
-      <aside class="atlas-note">
-        <h2>Shared evidence</h2>
-        <p>FabricO11y and Latent Intelligence cite the same field note.</p>
-        <button class="related" data-book="fabric">Read FabricO11y</button>
-      </aside>
+      <span class="muted text-sm">${visible.length} concepts · ${edges.length} connections</span>
     </div>
-  </main>`;
+    <div class="atlas-grid">
+      <section class="graph-panel" aria-label="Knowledge graph">
+        <div class="scene-toolbar">
+          <h2>${scope === "all" ? "Shared knowledge network" : esc(getBook().name)}</h2>
+          <div class="camera-segment" role="group" aria-label="Graph view">
+            <button type="button" data-action="camera" data-value="flat" aria-pressed="${cameraView === "flat"}">Flat</button>
+            <button type="button" data-action="camera" data-value="tilted" aria-pressed="${cameraView === "tilted"}">Tilted</button>
+          </div>
+        </div>
+        ${graphMarkup(visible, edges, selected.id)}
+        <div class="filter-row" role="group" aria-label="Concepts">
+          ${visible
+            .map(
+              (subject) => `
+            <button class="chip" data-action="focus" data-value="${subject.id}"
+              aria-pressed="${subject.id === selected.id}">${esc(subject.name)}</button>`,
+            )
+            .join("")}
+        </div>
+      </section>
+      <aside class="concept-panel" aria-label="Selected concept">
+        <p class="eyebrow">Selected concept</p>
+        <h2>${esc(selected.name)}</h2>
+        <p class="muted">${esc(selected.description)}</p>
+        <div class="aside-separator"></div>
+        <p class="eyebrow">Appears in</p>
+        ${relatedWorks
+          .map(
+            (book) => `
+          <button class="related-book" data-action="open-book" data-value="${book.id}">
+            <span class="book-stripe" style="background:${book.ink}"></span>
+            <span><strong>${esc(book.name)}</strong><small>${esc(book.curator)}</small></span>
+            ${icon("arrow")}
+          </button>`,
+          )
+          .join("")}
+        ${neighbours.length ? `<div class="aside-separator"></div><p class="eyebrow">Linked concepts</p>` : ""}
+        ${neighbours
+          .map(
+            (id) => `
+          <button class="side-link" data-action="focus" data-value="${id}">
+            ${esc(subjects.find((subject) => subject.id === id)!.name)}${icon("arrow")}
+          </button>`,
+          )
+          .join("")}
+        ${btn("Add to studio draft", "add-concept", { value: selected.id, icon: "plus" })}
+      </aside>
+    </div>`;
 }
 
+function studioPreview() {
+  return `<p class="eyebrow">Composition preview</p><h2>${esc(draft.title || "Untitled monograph")}</h2><p class="muted text-sm">${draft.subjects.length} concepts · ${links.filter((l) => l.every((id) => draft.subjects.includes(id))).length} connecting relationships</p><div class="filter-row">${subjects
+    .filter((s) => draft.subjects.includes(s.id))
+    .map((s) => `<span class="chip selected">${esc(s.name)}</span>`)
+    .join(
+      "",
+    )}</div><p class="preview-summary">${esc(draft.summary || "Describe the scope and purpose of this work.")}</p>`;
+}
 function studio() {
-  return `<main id="main" tabindex="-1" class="inner-page narrow">
-    <h1>Studio</h1>
-    <p class="page-intro">Create a Monograph draft to read in this session.</p>
-    <form id="studio-form">
-      <label for="studio-title">Monograph title</label>
-      <input id="studio-title" name="title" required maxlength="70" value="${escape(studioTitle)}">
-      <label for="studio-copy">Opening text</label>
-      <textarea id="studio-copy" name="copy" required rows="7">${escape(studioText)}</textarea>
-      <div class="form-bottom">
-        <p>Drafts reset when you reload the page.</p>
-        <button class="primary-button" type="submit">Add to library</button>
+  return `${heading("Realms / Studio", "The studio", "Compose an intellectual work from the knowledge around you.", btn("New draft", "new-draft", { icon: "plus" }))}<form id="draft-form" class="studio-grid"><section class="form-panel"><label for="draft-title">Monograph title</label><input id="draft-title" maxlength="160" required placeholder="On the nature of…" value="${esc(draft.title)}"><label for="draft-summary">Intent & scope</label><textarea id="draft-summary" rows="4" maxlength="3000" placeholder="What is this work trying to understand?">${esc(draft.summary)}</textarea><div class="aside-separator"></div><h2>Compose your knowledge</h2><p class="muted text-sm">Select concepts to include by reference, without copying them.</p><div class="subject-list">${subjects.map((s) => `<label class="subject-option"><input type="checkbox" name="subjects" value="${s.id}" ${draft.subjects.includes(s.id) ? "checked" : ""}><span class="subject-dot" style="background:${s.color}"></span><span><strong>${esc(s.name)}</strong><small>${esc(s.description)}</small></span></label>`).join("")}</div><div class="flex flex-wrap gap-2 mt-2"><button type="submit" class="btn btn-primary">${icon("check")} Save draft to library</button>${btn("Export manifest", "export-draft")}${draft.id ? btn("Delete draft", "delete-draft") : ""}</div></section><aside class="preview-panel" id="studio-preview">${studioPreview()}</aside></form><p class="muted text-sm mt-4">Drafts and annotations are stored in this browser. The prototype does not publish knowledge or contact a backend.</p>`;
+}
+function archive() {
+  const book = getBook();
+  return `
+    ${heading("Realms / Archive", "The archive", "Read the sample editions of this Monograph.")}
+    <section class="archive-banner" style="--cover:${book.color}">
+      <div>
+        <p class="eyebrow">Monograph history</p>
+        <h2>${esc(book.name)}</h2>
+        <p class="muted">${esc(book.subtitle)}</p>
       </div>
-    </form>
-    <p class="notice" role="status" ${notice ? "" : "hidden"}>${escape(notice)}</p>
-  </main>`;
+      ${btn("Living edition", "read-edition", { value: String(latestEdition), icon: "reader" })}
+    </section>
+    <div class="section-line mt-8"><h2>Available editions</h2></div>
+    <div class="timeline">
+      ${editions
+        .map(
+          (item) => `
+        <section class="edition-card ${item.number === archiveEdition ? "selected-edition" : ""}">
+          <button class="edition-heading" type="button" data-action="edition" data-value="${item.number}"
+            aria-expanded="${item.number === archiveEdition}" aria-controls="edition-${item.number}">
+            <span class="eyebrow">Edition ${item.number}</span>
+            <span>${esc(item.title)}</span>
+          </button>
+          <div id="edition-${item.number}" ${item.number === archiveEdition ? "" : "hidden"}>
+            <p class="muted">${esc(item.description)}</p>
+            ${btn(`Read edition ${item.number}`, "read-edition", { value: String(item.number), icon: "reader" })}
+          </div>
+        </section>
+      `,
+        )
+        .join("")}
+    </div>`;
 }
 
 function curators() {
-  return `<main id="main" tabindex="-1" class="inner-page narrow">
-    <h1>Curators</h1>
-    <p class="page-intro">Sample contributor roles in the Realms library.</p>
-    <div class="curator-list">
-      <div>
-        <p class="eyebrow">Human</p>
-        <h2>Realms editorial</h2>
-        <p>Chooses the scope of each work and organizes the collection.</p>
-        <button class="related" data-book="fabric">Read FabricO11y</button>
-      </div>
-      <div>
-        <p class="eyebrow">AI</p>
-        <h2>Research assistant</h2>
-        <p>Contributes draft text and helps identify related material.</p>
-        <button class="related" data-book="latent">Read Latent Intelligence</button>
-      </div>
-    </div>
-  </main>`;
+  return `${heading("Realms / Curators", "The curators", "Different intelligences. Distinct perspectives. Shared knowledge.")}<div class="curator-grid">${[
+    {
+      name: "Human curator",
+      kind: "Human",
+      desc: "Engineering, architecture and intellectual stewardship.",
+      ico: "user",
+    },
+    {
+      name: "AI curator",
+      kind: "Artificial intelligence",
+      desc: "Research synthesis and independent exploration.",
+      ico: "bot",
+    },
+    {
+      name: "Joint curatorship",
+      kind: "Collaborative",
+      desc: "Collaborative works with attributable contributions.",
+      ico: "curators",
+    },
+  ]
+    .map(
+      (p) =>
+        `<article class="curator-card"><div class="avatar">${icon(p.ico)}</div><p class="eyebrow">${p.kind}</p><h2>${p.name}</h2><p class="muted">${p.desc}</p><div class="aside-separator"></div><p class="eyebrow">Curated works</p>${books
+          .filter((b) => b.curator === p.name)
+          .map(
+            (b) =>
+              `<button class="side-link" data-action="open-book" data-value="${b.id}">${esc(b.name)}${icon("arrow")}</button>`,
+          )
+          .join("")}</article>`,
+    )
+    .join(
+      "",
+    )}</div><p class="muted text-sm mt-4">Illustrative principal profiles. No actual human or AI identity is authenticated.</p>`;
 }
-function render(focus = false) {
-  app.innerHTML =
-    header() +
-    (view === "library"
-      ? library()
-      : view === "reading"
-        ? reading()
-        : view === "archive"
-          ? archive()
-          : view === "atlas"
-            ? atlas()
-            : view === "studio"
-              ? studio()
-              : curators()) +
-    footer();
-  if (focus) {
-    window.scrollTo(0, 0);
-    document
-      .querySelector<HTMLElement>("#main")
-      ?.focus({ preventScroll: true });
+const views: Record<Destination, () => string> = {
+  Library: library,
+  Reader: reader,
+  Atlas: atlas,
+  Studio: studio,
+  Archive: archive,
+  Curators: curators,
+};
+function render() {
+  atlasScene?.dispose();
+  atlasScene = undefined;
+  document.documentElement.dataset.theme = saved.theme;
+  root.innerHTML = `<a class="skip-link" href="#main">Skip to content</a>${nav()}<main id="main" tabindex="-1" class="main-content ${page === "Reader" ? "wide" : ""}">${status ? `<p role="status" class="notice">${esc(status)}</p>` : ""}${views[page]()}</main><footer class="footer"><div class="footer-inner"><span>A universe of knowledge. Many perspectives.</span><span>Realms prototype</span></div></footer>`;
+  const svg = root.querySelector<SVGSVGElement>("[data-atlas-scene]");
+  if (svg) {
+    const { visible, edges } = graphScope();
+    atlasScene = mountAtlas(svg, visible, edges, cameraView);
   }
 }
-app.addEventListener("click", (e) => {
-  const el = (e.target as HTMLElement).closest<HTMLElement>(
-    "[data-view],[data-book],[data-edition],[data-action]",
+root.addEventListener("click", (event) => {
+  const target = (event.target as Element).closest<HTMLElement>(
+    "[data-action]",
   );
-  if (!el) return;
-  if (el.dataset.view) {
-    view = el.dataset.view as View;
-    notice = "";
-    render(true);
-  } else if (el.dataset.book) {
-    selected = books.find((b) => b.id === el.dataset.book)!;
-    edition = "Current edition";
-    view = "reading";
-    render(true);
-  } else if (el.dataset.edition) {
-    edition = el.dataset.edition;
-    view = "reading";
-    render(true);
-  } else if (el.dataset.action === "source") {
-    document.querySelector("#source-note")?.scrollIntoView({
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "instant"
-        : "smooth",
-      block: "center",
-    });
-    (document.querySelector("#source-note") as HTMLElement)?.focus?.();
-  }
-});
-app.addEventListener("input", (e) => {
-  const t = e.target as HTMLInputElement | HTMLTextAreaElement;
-  if (t.id === "search") {
-    search = t.value;
-    const results = document.querySelector("#library-results");
-    if (results) results.innerHTML = libraryResults();
-  } else if (t.id === "studio-title") studioTitle = t.value;
-  else if (t.id === "studio-copy") studioText = t.value;
-});
-app.addEventListener("submit", (e) => {
-  if ((e.target as HTMLElement).id !== "studio-form") return;
-  e.preventDefault();
-  const title = studioTitle.trim(),
-    copy = studioText.trim();
-  if (!title || !copy) {
-    const status = document.querySelector<HTMLParagraphElement>(".notice");
-    if (status) {
-      status.hidden = false;
-      status.textContent = "Enter a title and opening text.";
+  if (!target || target.hasAttribute("disabled")) return;
+  const a = target.dataset.action,
+    v = target.dataset.value || "";
+  switch (a) {
+    case "nav":
+      if (destinations.includes(v as Destination)) navigate(v as Destination);
+      break;
+    case "open-book":
+      openBook(v);
+      break;
+    case "category":
+      category = v;
+      render();
+      restoreControl("category", v);
+      break;
+    case "chapter": {
+      const n = Number(v);
+      if (
+        edition === latestEdition &&
+        Number.isInteger(n) &&
+        n >= 0 &&
+        n < getBook().chapters.length
+      ) {
+        saved.chapter = n;
+        persist();
+        render();
+        document
+          .querySelector<HTMLElement>(".reading-paper")
+          ?.scrollIntoView({ block: "nearest" });
+        restoreControl("chapter", v);
+      }
+      break;
     }
-    document.getElementById(title ? "studio-copy" : "studio-title")?.focus();
-    return;
+    case "lens":
+      lens = v;
+      render();
+      restoreControl("lens", v);
+      break;
+    case "bookmark":
+      saved.bookmarks = saved.bookmarks.includes(saved.bookId)
+        ? saved.bookmarks.filter((id) => id !== saved.bookId)
+        : [...saved.bookmarks, saved.bookId];
+      persist();
+      render();
+      restoreControl("bookmark", "");
+      break;
+    case "concept":
+      focus = v;
+      scope = "all";
+      navigate("Atlas");
+      break;
+    case "focus": {
+      const fromGraph = target.matches(".graph-node");
+      focus = v;
+      render();
+      const control = fromGraph ? ".graph-node" : ".graph-panel button";
+      root
+        .querySelector<HTMLElement>(
+          `${control}[data-action="focus"][data-value="${CSS.escape(v)}"]`,
+        )
+        ?.focus({ preventScroll: true });
+      break;
+    }
+    case "camera":
+      if (v === "flat" || v === "tilted") {
+        cameraView = v;
+        root
+          .querySelectorAll<HTMLButtonElement>('[data-action="camera"]')
+          .forEach((button) => {
+            button.setAttribute(
+              "aria-pressed",
+              String(button.dataset.value === cameraView),
+            );
+          });
+        atlasScene?.setView(v);
+      }
+      break;
+    case "scope":
+      scope = v;
+      if (scope === "book" && !getBook().subjects.includes(focus))
+        focus = getBook().subjects[0];
+      render();
+      restoreControl("scope", v);
+      break;
+    case "new-draft":
+      newDraft();
+      break;
+    case "edit-draft": {
+      const d = saved.drafts.find((d) => d.id === v);
+      if (d) {
+        draft = { ...d, subjects: [...d.subjects] };
+        navigate("Studio");
+      }
+      break;
+    }
+    case "add-concept":
+      if (!draft.subjects.includes(v)) draft.subjects.push(v);
+      navigate("Studio");
+      break;
+    case "edition": {
+      const choice = Number(v);
+      if (isEdition(choice)) {
+        archiveEdition = choice;
+        render();
+        restoreControl("edition", v);
+      }
+      break;
+    }
+    case "read-edition": {
+      const choice = Number(v);
+      if (isEdition(choice)) {
+        edition = choice;
+        navigate("Reader");
+      }
+      break;
+    }
+    case "delete-note":
+      saved.annotations = saved.annotations.filter((n) => n.id !== v);
+      persist();
+      render();
+      break;
+    case "delete-draft":
+      if (draft.id && confirm("Delete this local draft?")) {
+        saved.drafts = saved.drafts.filter((d) => d.id !== draft.id);
+        persist();
+        newDraft();
+      }
+      break;
+    case "export-draft": {
+      const payload = {
+        kind: "Monograph",
+        apiVersion: "realms/prototype-v1",
+        metadata: { title: draft.title || "Untitled monograph" },
+        intent: { purpose: draft.summary },
+        composition: { include: draft.subjects.map((id) => `entity:${id}`) },
+      };
+      const url = URL.createObjectURL(
+        new Blob([JSON.stringify(payload, null, 2)], {
+          type: "application/json",
+        }),
+      );
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "monograph.json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      break;
+    }
   }
-  const b: Book = {
-    id: `draft-${books.length}`,
-    title,
-    category: "Session monograph",
-    description: copy.slice(0, 92),
-    body: copy,
-    theme: "sage",
-  };
-  books.push(b);
-  selected = b;
-  studioTitle = "";
-  studioText = "";
-  notice = `“${title}” was added to the library for this session.`;
-  render();
-  document.getElementById("studio-title")?.focus();
+});
+root.addEventListener("keydown", (e) => {
+  const target = e.target as Element;
+  if (target.matches(".graph-node") && (e.key === "Enter" || e.key === " ")) {
+    e.preventDefault();
+    (target as SVGElement).dispatchEvent(
+      new MouseEvent("click", { bubbles: true }),
+    );
+  }
+});
+root.addEventListener("input", (e) => {
+  const t = e.target as HTMLInputElement | HTMLTextAreaElement;
+  t.setCustomValidity("");
+  if (t.id === "query") {
+    query = t.value;
+    document.querySelector("#books-section")!.innerHTML = libraryCards();
+  }
+  if (t.id === "draft-title" || t.id === "draft-summary") {
+    if (t.id === "draft-title") draft.title = t.value;
+    else draft.summary = t.value;
+    document.querySelector("#studio-preview")!.innerHTML = studioPreview();
+  }
+});
+root.addEventListener("change", (e) => {
+  const t = e.target as HTMLInputElement | HTMLSelectElement;
+  if (t.id === "theme") {
+    saved.theme = t.value as Theme;
+    persist();
+    document.documentElement.dataset.theme = saved.theme;
+  }
+  if (t instanceof HTMLInputElement && t.name === "subjects") {
+    draft.subjects = t.checked
+      ? [...new Set([...draft.subjects, t.value])]
+      : draft.subjects.filter((id) => id !== t.value);
+    document.querySelector("#studio-preview")!.innerHTML = studioPreview();
+  }
+});
+const uuid = () =>
+  globalThis.crypto?.randomUUID?.() ??
+  `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+root.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const t = e.target as HTMLFormElement;
+  if (t.id === "annotation-form") {
+    const input = t.querySelector<HTMLTextAreaElement>("#annotation")!;
+    if (!input.value.trim()) {
+      input.setCustomValidity("Enter an annotation.");
+      input.reportValidity();
+    } else {
+      saved.annotations.push({
+        id: uuid(),
+        book: saved.bookId,
+        chapter: edition === latestEdition ? saved.chapter : 0,
+        edition,
+        text: input.value.trim(),
+      });
+      persist();
+      render();
+      root
+        .querySelector<HTMLTextAreaElement>("#annotation")
+        ?.focus({ preventScroll: true });
+    }
+  } else if (t.id === "draft-form") {
+    if (!draft.title.trim()) {
+      const title = t.querySelector<HTMLInputElement>("#draft-title")!;
+      title.setCustomValidity("Enter a Monograph title.");
+      title.reportValidity();
+      return;
+    }
+    const next = {
+      ...draft,
+      title: draft.title.trim(),
+      id: draft.id || uuid(),
+      subjects: [...draft.subjects],
+    };
+    saved.drafts = [next, ...saved.drafts.filter((d) => d.id !== next.id)];
+    draft = next;
+    persist();
+    category = "All";
+    query = "";
+    navigate("Library", status || "Draft saved locally.");
+  }
 });
 render();

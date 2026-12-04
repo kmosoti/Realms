@@ -14,7 +14,7 @@ The library design follows the same question from discovery through reading, evi
 
 ## Run the UI Prototype
 
-The TypeScript and Tailwind CSS prototype uses sample Monographs to demonstrate the Library, Atlas, reading room, Studio, Archive, and Curators. Open FabricO11y to follow a citation to its evidence, then use the Archive to read the earlier edition. Studio drafts last for the current page session.
+The TypeScript and Tailwind CSS prototype uses sample Monographs to demonstrate the Library, Atlas, reading room, Studio, Archive, and Curators. Open FabricO11y to follow a citation to its evidence, then use the Archive to read an earlier edition. In the Atlas, switch between **Flat** and **Tilted**, or add a concept to a Studio draft. Drafts, bookmarks, annotations, and preferences are saved in the browser.
 
 ```sh
 npm --prefix prototype ci
