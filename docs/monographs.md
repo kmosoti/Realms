@@ -45,3 +45,5 @@ Run the same tasks with Markdown and Git using pinned links, stable claim anchor
 - Resource Description Framework (RDF) datasets can hold multiple named graphs. Test whether importing and exporting those graphs preserves the claim and revision identities Realms needs for comparison. [RDF 1.1 Concepts](https://www.w3.org/TR/rdf11-concepts/#section-dataset)
 
 ## Implementation Direction
+
+The local backend stores immutable evidence and assertion revisions in SQLite. Publication records the selected revisions in order and advances the Monograph head within the same transaction. The Atlas reads links indexed by edition and endpoint. [Backend API and verification](../backend/README.md)

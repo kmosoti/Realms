@@ -23,6 +23,10 @@ npm --prefix prototype run dev
 
 Open the local URL printed by Vite. Style edits update in place, and changes to the application reload the page. Use `npm --prefix prototype run build` for a type-checked production build.
 
+## Run the Backend
+
+The Rust service stores evidence, assertions, and published editions in SQLite. It serves edition-specific links for the Atlas. Start it from the repository root with `cargo run --locked -p realms-service`. The UI prototype still reads its bundled fixtures. [Backend API and verification](backend/README.md)
+
 ## Develop With Jujutsu
 
 After cloning the GitHub repository, run `jj git init --colocate` and `jj bookmark track main@origin` at the repository root. Use `jj status` and `jj diff` to inspect your working-copy change.

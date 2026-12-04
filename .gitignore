@@ -1,0 +1,5 @@
+/target/
+/realms.sqlite3
+/realms.sqlite3-shm
+/realms.sqlite3-wal
+/.logicgate/
