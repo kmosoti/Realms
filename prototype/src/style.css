@@ -194,10 +194,12 @@ textarea {
   color: var(--ink);
   white-space: nowrap;
 }
-.brand .icon {
+.brand-mark {
   width: 30px;
   height: 30px;
-  stroke-width: 1;
+  flex: none;
+  background: currentColor;
+  mask: url("/realms-mark.svg") center / contain no-repeat;
 }
 .nav-list {
   display: flex;
@@ -258,9 +260,6 @@ textarea {
   align-items: flex-end;
   gap: 20px;
   margin-bottom: 32px;
-}
-.page-heading .eyebrow {
-  margin-bottom: 12px;
 }
 .page-heading .muted {
   font-size: 1.02rem;
@@ -920,15 +919,7 @@ textarea {
 .footer-inner {
   max-width: 1400px;
   margin: auto;
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
   padding: 18px 34px;
-  font-size: 0.76rem;
-}
-.footer-inner span:first-child {
-  font-family: var(--serif);
-  font-style: italic;
   font-size: 0.9rem;
 }
 @media (max-width: 1050px) {

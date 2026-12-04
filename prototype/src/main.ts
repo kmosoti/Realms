@@ -49,7 +49,7 @@ function persist() {
   try {
     localStorage.setItem(storageKey, JSON.stringify(saved));
   } catch {
-    status = "Local storage unavailable. Changes last only for this session.";
+    status = "Your changes will last until you reload or close this page.";
   }
 }
 function restoreControl(action: string, value: string) {
@@ -89,7 +89,7 @@ function newDraft() {
   navigate("Studio");
 }
 function nav() {
-  return `<header class="site-header"><div class="header-inner"><button type="button" data-action="nav" data-value="Library" class="brand">${icon("globe")}<span>Realms</span></button><nav aria-label="Primary navigation" class="nav-list">${destinations.map((d) => `<button type="button" class="nav-item ${page === d ? "active" : ""}" data-action="nav" data-value="${d}" ${page === d ? 'aria-current="page"' : ""}>${icon(d.toLowerCase())}<span>${d === "Reader" ? "Reading room" : d}</span></button>`).join("")}</nav><div class="header-tools"><label class="theme-label" for="theme">${icon("sun")}<span class="sr-only">Theme</span></label><select id="theme" aria-label="Theme" class="theme-select">${themes.map((t) => `<option value="${t}" ${saved.theme === t ? "selected" : ""}>${t[0].toUpperCase() + t.slice(1)}</option>`).join("")}</select></div></div></header>`;
+  return `<header class="site-header"><div class="header-inner"><button type="button" data-action="nav" data-value="Library" class="brand"><span class="brand-mark" aria-hidden="true"></span><span>Realms</span></button><nav aria-label="Primary navigation" class="nav-list">${destinations.map((d) => `<button type="button" class="nav-item ${page === d ? "active" : ""}" data-action="nav" data-value="${d}" ${page === d ? 'aria-current="page"' : ""}>${icon(d.toLowerCase())}<span>${d === "Reader" ? "Reading room" : d}</span></button>`).join("")}</nav><div class="header-tools"><label class="theme-label" for="theme">${icon("sun")}<span class="sr-only">Theme</span></label><select id="theme" aria-label="Theme" class="theme-select">${themes.map((t) => `<option value="${t}" ${saved.theme === t ? "selected" : ""}>${t[0].toUpperCase() + t.slice(1)}</option>`).join("")}</select></div></div></header>`;
 }
 function card(b: Monograph) {
   return `<button type="button" class="book-card" data-action="open-book" data-value="${b.id}"><div class="cover" style="--cover:${b.color}">${cover(b)}</div><div class="book-meta"><div class="flex items-center justify-between gap-2"><span class="eyebrow" style="--accent-local:${b.ink}">${b.kind}</span>${saved.bookmarks.includes(b.id) ? icon("bookmark") : ""}</div><h3>${esc(b.name)}</h3><p class="muted text-sm">${esc(b.subtitle)}</p><div class="byline">${icon(b.curator === "AI curator" ? "bot" : "user")}<span>${esc(b.curator)}</span><span class="byline-right">${b.chapters.length} chapters</span></div></div></button>`;
@@ -114,7 +114,7 @@ function libraryCards() {
 }
 function library() {
   const b = getBook();
-  return `${heading("Library / My monographs", "The library", "A universe of knowledge. Many perspectives.", btn("New monograph", "new-draft", { icon: "plus", primary: true }))}<section class="resume-panel"><div><p class="eyebrow flex items-center gap-2">${icon("reader")} Continue reading</p><h2>${esc(b.name)}</h2><p class="muted text-sm">${esc(b.chapters[Math.min(saved.chapter, b.chapters.length - 1)].title)} · Chapter ${saved.chapter + 1} of ${b.chapters.length}</p><div class="progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="${b.chapters.length}" aria-valuenow="${saved.chapter + 1}"><span style="width:${((saved.chapter + 1) / b.chapters.length) * 100}%"></span></div></div>${btn("Resume reading", "read-edition", { value: String(latestEdition), icon: "arrow" })}</section><section class="library-tools"><label class="search-box">${icon("search")}<input id="query" type="search" placeholder="Search monographs, subjects, curators…" aria-label="Search monographs" value="${esc(query)}"></label><div class="filter-row" role="group" aria-label="Filter monographs">${["All", "Engineering", "Research", "Science", "Bookmarked"].map((c) => `<button class="chip ${category === c ? "selected" : ""}" data-action="category" data-value="${c}" aria-pressed="${category === c}">${c}</button>`).join("")}</div></section><section id="books-section">${libraryCards()}</section>${saved.drafts.length ? `<section class="draft-list"><div class="section-line"><h2>Your drafts</h2><span class="muted text-sm">${saved.drafts.length} unpublished</span></div>${saved.drafts.map((d) => `<button class="draft-row" data-action="edit-draft" data-value="${esc(d.id)}"><div><p class="eyebrow">Draft</p><h3>${esc(d.title)}</h3><p class="muted text-sm">${d.subjects.length} selected concepts</p></div>${icon("arrow")}</button>`).join("")}</section>` : ""}`;
+  return `${heading("The library", "A universe of knowledge. Many perspectives.", btn("New monograph", "new-draft", { icon: "plus", primary: true }))}<section class="resume-panel"><div><p class="eyebrow flex items-center gap-2">${icon("reader")} Continue reading</p><h2>${esc(b.name)}</h2><p class="muted text-sm">${esc(b.chapters[Math.min(saved.chapter, b.chapters.length - 1)].title)} · Chapter ${saved.chapter + 1} of ${b.chapters.length}</p><div class="progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="${b.chapters.length}" aria-valuenow="${saved.chapter + 1}"><span style="width:${((saved.chapter + 1) / b.chapters.length) * 100}%"></span></div></div>${btn("Resume reading", "read-edition", { value: String(latestEdition), icon: "arrow" })}</section><section class="library-tools"><label class="search-box">${icon("search")}<input id="query" type="search" placeholder="Search titles, subjects, or curators" aria-label="Search monographs" value="${esc(query)}"></label><div class="filter-row" role="group" aria-label="Filter monographs">${["All", "Engineering", "Research", "Science", "Bookmarked"].map((c) => `<button class="chip ${category === c ? "selected" : ""}" data-action="category" data-value="${c}" aria-pressed="${category === c}">${c}</button>`).join("")}</div></section><section id="books-section">${libraryCards()}</section>${saved.drafts.length ? `<section class="draft-list"><div class="section-line"><h2>Your drafts</h2><span class="muted text-sm">${saved.drafts.length} unpublished</span></div>${saved.drafts.map((d) => `<button class="draft-row" data-action="edit-draft" data-value="${esc(d.id)}"><div><p class="eyebrow">Draft</p><h3>${esc(d.title)}</h3><p class="muted text-sm">${d.subjects.length} selected concepts</p></div>${icon("arrow")}</button>`).join("")}</section>` : ""}`;
 }
 function reader() {
   const book = getBook();
@@ -202,7 +202,7 @@ function reader() {
           `
               : hasFieldNote
                 ? ""
-                : '<p class="muted text-sm mt-6">This sample chapter has no attached evidence.</p>'
+                : '<p class="muted text-sm mt-6">No evidence attached to this chapter.</p>'
           }
           ${
             lens === "Semantic"
@@ -249,7 +249,7 @@ function reader() {
           .join("")}
         <form id="annotation-form">
           <label for="annotation" class="sr-only">New annotation</label>
-          <textarea id="annotation" rows="3" placeholder="Record a thought…" maxlength="2000" required></textarea>
+          <textarea id="annotation" rows="3" placeholder="Add a note" maxlength="2000" required></textarea>
           <button class="btn" type="submit">Add annotation</button>
         </form>
         <div class="aside-separator"></div>
@@ -290,7 +290,7 @@ function atlas() {
     .map(([a, b]) => (a === selected.id ? b : a));
 
   return `
-    ${heading("Realms / Knowledge atlas", "The atlas", "Follow the connections between ideas.")}
+    ${heading("The atlas")}
     <div class="atlas-controls">
       <div class="filter-row" role="group" aria-label="Graph scope">
         <button class="chip" data-action="scope" data-value="all" aria-pressed="${scope === "all"}">All knowledge</button>
@@ -349,20 +349,20 @@ function atlas() {
 }
 
 function studioPreview() {
-  return `<p class="eyebrow">Composition preview</p><h2>${esc(draft.title || "Untitled monograph")}</h2><p class="muted text-sm">${draft.subjects.length} concepts · ${links.filter((l) => l.every((id) => draft.subjects.includes(id))).length} connecting relationships</p><div class="filter-row">${subjects
+  return `<p class="eyebrow">Preview</p><h2>${esc(draft.title || "Untitled monograph")}</h2><p class="muted text-sm">${draft.subjects.length} concepts · ${links.filter((l) => l.every((id) => draft.subjects.includes(id))).length} links</p><div class="filter-row">${subjects
     .filter((s) => draft.subjects.includes(s.id))
     .map((s) => `<span class="chip selected">${esc(s.name)}</span>`)
     .join(
       "",
-    )}</div><p class="preview-summary">${esc(draft.summary || "Describe the scope and purpose of this work.")}</p>`;
+    )}</div>${draft.summary ? `<p class="preview-summary">${esc(draft.summary)}</p>` : ""}`;
 }
 function studio() {
-  return `${heading("Realms / Studio", "The studio", "Compose an intellectual work from the knowledge around you.", btn("New draft", "new-draft", { icon: "plus" }))}<form id="draft-form" class="studio-grid"><section class="form-panel"><label for="draft-title">Monograph title</label><input id="draft-title" maxlength="160" required placeholder="On the nature of…" value="${esc(draft.title)}"><label for="draft-summary">Intent & scope</label><textarea id="draft-summary" rows="4" maxlength="3000" placeholder="What is this work trying to understand?">${esc(draft.summary)}</textarea><div class="aside-separator"></div><h2>Compose your knowledge</h2><p class="muted text-sm">Select concepts to include by reference, without copying them.</p><div class="subject-list">${subjects.map((s) => `<label class="subject-option"><input type="checkbox" name="subjects" value="${s.id}" ${draft.subjects.includes(s.id) ? "checked" : ""}><span class="subject-dot" style="background:${s.color}"></span><span><strong>${esc(s.name)}</strong><small>${esc(s.description)}</small></span></label>`).join("")}</div><div class="flex flex-wrap gap-2 mt-2"><button type="submit" class="btn btn-primary">${icon("check")} Save draft to library</button>${btn("Export manifest", "export-draft")}${draft.id ? btn("Delete draft", "delete-draft") : ""}</div></section><aside class="preview-panel" id="studio-preview">${studioPreview()}</aside></form><p class="muted text-sm mt-4">Drafts and annotations are stored in this browser. The prototype does not publish knowledge or contact a backend.</p>`;
+  return `${heading("The studio", "", btn("New draft", "new-draft", { icon: "plus" }))}<form id="draft-form" class="studio-grid"><section class="form-panel"><label for="draft-title">Monograph title</label><input id="draft-title" maxlength="160" required value="${esc(draft.title)}"><label for="draft-summary">Intent & scope</label><textarea id="draft-summary" rows="4" maxlength="3000" >${esc(draft.summary)}</textarea><div class="aside-separator"></div><h2>Concepts</h2><p class="muted text-sm">Select concepts to reference in your draft.</p><div class="subject-list">${subjects.map((s) => `<label class="subject-option"><input type="checkbox" name="subjects" value="${s.id}" ${draft.subjects.includes(s.id) ? "checked" : ""}><span class="subject-dot" style="background:${s.color}"></span><span><strong>${esc(s.name)}</strong><small>${esc(s.description)}</small></span></label>`).join("")}</div><div class="flex flex-wrap gap-2 mt-2"><button type="submit" class="btn btn-primary">${icon("check")} Save draft to library</button>${btn("Export manifest", "export-draft")}${draft.id ? btn("Delete draft", "delete-draft") : ""}</div></section><aside class="preview-panel" id="studio-preview">${studioPreview()}</aside></form><p class="muted text-sm mt-4">Drafts and annotations are saved in this browser.</p>`;
 }
 function archive() {
   const book = getBook();
   return `
-    ${heading("Realms / Archive", "The archive", "Read the sample editions of this Monograph.")}
+    ${heading("The archive")}
     <section class="archive-banner" style="--cover:${book.color}">
       <div>
         <p class="eyebrow">Monograph history</p>
@@ -394,23 +394,23 @@ function archive() {
 }
 
 function curators() {
-  return `${heading("Realms / Curators", "The curators", "Different intelligences. Distinct perspectives. Shared knowledge.")}<div class="curator-grid">${[
+  return `${heading("The curators", "Example curator profiles")}<div class="curator-grid">${[
     {
       name: "Human curator",
       kind: "Human",
-      desc: "Engineering, architecture and intellectual stewardship.",
+      desc: "Architecture and engineering.",
       ico: "user",
     },
     {
       name: "AI curator",
       kind: "Artificial intelligence",
-      desc: "Research synthesis and independent exploration.",
+      desc: "Mathematics and simulation.",
       ico: "bot",
     },
     {
       name: "Joint curatorship",
       kind: "Collaborative",
-      desc: "Collaborative works with attributable contributions.",
+      desc: "Research on learning and reasoning.",
       ico: "curators",
     },
   ]
@@ -426,7 +426,7 @@ function curators() {
     )
     .join(
       "",
-    )}</div><p class="muted text-sm mt-4">Illustrative principal profiles. No actual human or AI identity is authenticated.</p>`;
+    )}</div>`;
 }
 const views: Record<Destination, () => string> = {
   Library: library,
@@ -436,11 +436,29 @@ const views: Record<Destination, () => string> = {
   Archive: archive,
   Curators: curators,
 };
+function applyTheme() {
+  const documentRoot = document.documentElement;
+  if (documentRoot.dataset.theme === saved.theme) return;
+
+  documentRoot.dataset.theme = saved.theme;
+  const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (themeColor) {
+    themeColor.content = getComputedStyle(documentRoot).getPropertyValue("--bg").trim();
+  }
+}
+
 function render() {
   atlasScene?.dispose();
   atlasScene = undefined;
-  document.documentElement.dataset.theme = saved.theme;
-  root.innerHTML = `<a class="skip-link" href="#main">Skip to content</a>${nav()}<main id="main" tabindex="-1" class="main-content ${page === "Reader" ? "wide" : ""}">${status ? `<p role="status" class="notice">${esc(status)}</p>` : ""}${views[page]()}</main><footer class="footer"><div class="footer-inner"><span>A universe of knowledge. Many perspectives.</span><span>Realms prototype</span></div></footer>`;
+  applyTheme();
+
+  let title: string = page;
+  if (page === "Reader") {
+    title = getBook().name;
+    if (edition !== latestEdition) title += ` · Edition ${edition}`;
+  }
+  document.title = `${title} | Realms`;
+  root.innerHTML = `<a class="skip-link" href="#main">Skip to content</a>${nav()}<main id="main" tabindex="-1" class="main-content ${page === "Reader" ? "wide" : ""}">${status ? `<p role="status" class="notice">${esc(status)}</p>` : ""}${views[page]()}</main><footer class="footer"><div class="footer-inner"><span>Realms</span></div></footer>`;
   const svg = root.querySelector<SVGSVGElement>("[data-atlas-scene]");
   if (svg) {
     const { visible, edges } = graphScope();
@@ -628,7 +646,7 @@ root.addEventListener("change", (e) => {
   if (t.id === "theme") {
     saved.theme = t.value as Theme;
     persist();
-    document.documentElement.dataset.theme = saved.theme;
+    applyTheme();
   }
   if (t instanceof HTMLInputElement && t.name === "subjects") {
     draft.subjects = t.checked

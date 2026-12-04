@@ -30,8 +30,6 @@ const icons: Record<string, string> = {
   check: '<path d="M5 12l4 4L19 6"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   history: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',
-  globe:
-    '<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><ellipse cx="12" cy="12" rx="10" ry="4.5"/><path d="M2 12h20M12 2v20"/>',
 };
 export function icon(name: string): string {
   return `<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || icons.reader}</svg>`;
@@ -85,12 +83,17 @@ export function cover(b: Monograph): string {
   return `<svg viewBox="0 0 300 180" class="cover-art" aria-hidden="true">${shape}</svg>`;
 }
 export function heading(
-  kicker: string,
   title: string,
-  description: string,
+  description = "",
   action = "",
 ): string {
-  return `<header class="page-heading"><div><p class="eyebrow">${esc(kicker)}</p><h1>${esc(title)}</h1><p class="muted mt-2">${esc(description)}</p></div>${action}</header>`;
+  return `<header class="page-heading">
+    <div>
+      <h1>${esc(title)}</h1>
+      ${description ? `<p class="muted mt-2">${esc(description)}</p>` : ""}
+    </div>
+    ${action}
+  </header>`;
 }
 export function btn(
   label: string,
