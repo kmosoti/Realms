@@ -11,3 +11,18 @@ A **Monograph** is a curated work with its own purpose, narrative, and conclusio
 Realms is in the design stage. The first investigation asks what readers gain when they can trace a claim to the exact evidence its curator used and compare it with another account of the same subject. [Read the initial design investigation.](docs/monographs.md)
 
 The library design follows the same question from discovery through reading, evidence, and editions. [Read the library design.](docs/library-design.md)
+
+## Run the UI Prototype
+
+The TypeScript and Tailwind CSS prototype uses sample Monographs to demonstrate the Library, Atlas, reading room, Studio, Archive, and Curators. Open FabricO11y to follow a citation to its evidence, then use the Archive to read the earlier edition. Studio drafts last for the current page session.
+
+```sh
+npm --prefix prototype ci
+npm --prefix prototype run dev
+```
+
+Open the local URL printed by Vite. Style edits update in place, and changes to the application reload the page. Use `npm --prefix prototype run build` for a type-checked production build.
+
+## Develop With Jujutsu
+
+After cloning the GitHub repository, run `jj git init --colocate` and `jj bookmark track main@origin` at the repository root. Use `jj status` and `jj diff` to inspect your working-copy change.
