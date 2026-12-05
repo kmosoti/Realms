@@ -6,7 +6,9 @@ Two curators read the same benchmark and recommend opposite architectures. Excel
 
 Realms gives every Monograph its own argument, every edition a stable address, and every citation a way back. A reader can enter through a work, a question, or a source. They should be able to find the other two without touring six screens.
 
-The screenshots come from the browser prototype. FabricO11y and Latent Intelligence already share a sample field note with three revisions. The Rust service can publish and retrieve pinned editions. Run 43 below is fictional and illustrates proposed workflows. [Prototype and service](../README.md)
+In the running library, search for `evidence` to find works that share that subject. Open FabricO11y, follow its edition into the Atlas, and switch from **Flat** to **Tilted**. The camera moves while the selected concept and its neighbors stay the same. [Library snapshot](images/ui-ux/rust-library.png) · [Atlas snapshot](images/ui-ux/rust-atlas.png)
+
+The remaining screenshots are from the earlier prototype. Run 43 is fictional. [Run Realms](../README.md)
 
 ## Discovery and wayfinding
 
@@ -126,7 +128,7 @@ Counterbalance tasks with matched material. Include readers and curators using a
 
 ## CSS and visual design
 
-Keep the Tailwind tokens for paper, ink, borders, and accents. Use Grid for the page and container queries for panels that need to adapt to their own width. Clip cover art at the card edge and keep the focus ring visible outside it. Share type and spacing across themes. [MDN on container queries](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Containment/Container_queries)
+Keep the shared CSS tokens for paper, ink, borders, and accents. Use Grid for the page and container queries for panels that need to adapt to their own width. Clip cover art at the card edge and keep the focus ring visible outside it. Share type and spacing across themes. [MDN on container queries](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Containment/Container_queries)
 
 Familiar layouts and visual complexity affect first impressions. Surface polish can raise perceived credibility even when the content stays the same. Give claims consistent treatment and show what backs them. [Reber et al. on processing fluency](https://psy2.ucsd.edu/~pwinkiel/reber-schwarz-winkielman-beauty-PSPR-2004.pdf), [Tuch et al. on first impressions](https://edoc.unibas.ch/entities/publication/5752512e-9b52-4af9-9140-d07fed6b562e), [Robins and Holmes on perceived credibility](https://doi.org/10.1016/j.ipm.2007.02.003)
 
@@ -134,11 +136,11 @@ A straight edge can meet a circular corner with a matching tangent (G1). A G2 jo
 
 ## Performance priorities
 
-At `b16f2dd`, Vite reported `6.05 kB` of CSS and `12.68 kB` of JavaScript with gzip. The Atlas had eight concepts and twelve links. Bring a bigger graph before buying a new renderer.
+At `b16f2dd`, the former Vite prototype reported `6.05 kB` of CSS and `12.68 kB` of JavaScript with gzip for an Atlas of eight concepts and twelve links. These figures do not measure the current Rust interface. Use a larger graph to evaluate renderer changes.
 
-- **Update the part that changed.** Selecting an Atlas node currently remounts the graph. Patch the selection and detail panel in place, then measure input latency and focus. [web.dev on INP](https://web.dev/articles/optimize-inp)
+- **Update the part that changed.** Keep selection updates local to the selection and detail panel, then measure input latency and focus. [web.dev on INP](https://web.dev/articles/optimize-inp)
 - **Draw one neighborhood.** Page by edition and keep the list in sync. Compare SVG, Canvas, or WebGL if traces show rendering is the bottleneck. Match labels, data, and input behavior across candidates. [web.dev on animation performance](https://web.dev/articles/animations-guide)
 - **Keep the first read cheap.** Give covers dimensions. Use system fonts or measure a subsetted WOFF2 with a metric-matched fallback. When traces show offscreen layout cost, test `content-visibility: auto` with intrinsic sizing. Check focus, anchors, and Find in Page. [web.dev on fonts](https://web.dev/learn/performance/optimize-web-fonts), [MDN on CSS performance](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Performance/CSS)
-- **Save a big notebook.** Browser storage writes are synchronous. Trace a save with a populated notebook. If it blocks input, test smaller writes or async storage. Verify reload and failed-write recovery. [MDN on Web Storage](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API)
+- **Save a big notebook.** Trace a save with a populated notebook. If it blocks input, identify the work on the critical path. Verify reload and failed-write recovery. [MDN on Web Storage](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API)
 
 Repeat cold and warm runs on the same build, browser, device, and fixtures. Track mobile and desktop p75 in the field against LCP ≤ 2.5 s, INP ≤ 200 ms, and CLS ≤ 0.1. [Core Web Vitals](https://web.dev/articles/vitals)

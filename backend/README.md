@@ -4,7 +4,7 @@ The service stores independent entities, evidence revisions, and assertions. Pub
 
 ## Start the Service
 
-Rust 1.100.1 is pinned in the workspace. Start the server from the repository root.
+Rust 1.100.1 is pinned in the workspace. Build the browser assets with `cargo xtask build`, then start the server from the repository root. The server also serves the browser interface.
 
 ```sh
 cargo run --locked -p realms-service
@@ -43,8 +43,9 @@ Atlas accepts `direction=in` or `direction=out`. For another page, send the retu
 ## Check the Model and Implementation
 
 ```sh
-bash verification/check.sh
-cargo test --locked --workspace
+cargo xtask prove
+cargo xtask test
+cargo xtask arch
 ```
 
-The Lean model describes publication as an append to a ledger. Its cursor theorem identifies the exact remaining suffix of a strictly ordered list after its last returned ordinal. Z3 checks the publication conditions and produces a counterexample for an inclusive cursor. The model assumes serialized publication, immutable dependencies, and ordered unique ordinals. The Rust integration tests exercise these conditions through SQLite and HTTP.
+The Lean model describes publication as an append to a ledger. Its cursor theorem identifies the exact remaining suffix of a strictly ordered list after its last returned ordinal. Z3 checks the publication conditions and produces a counterexample for an inclusive cursor. The model assumes serialized publication, immutable dependencies, and ordered unique ordinals. The model does not cover the browser, the full database implementation, or concurrent execution. Integration tests exercise publication and cursor behavior through SQLite and HTTP.

@@ -1,3 +1,27 @@
 [workspace]
-members = ["backend"]
+members = ["backend", "crates/*", "xtask"]
 resolver = "3"
+
+[[workspace.metadata.leptos]]
+name = "realms"
+bin-package = "realms-service"
+lib-package = "realms-web"
+output-name = "realms"
+site-root = "target/site"
+site-pkg-dir = "pkg"
+site-addr = "127.0.0.1:3000"
+reload-port = 3001
+style-file = "crates/web/style/app.css"
+assets-dir = "assets"
+lib-features = ["hydrate"]
+lib-default-features = false
+bin-default-features = false
+lib-profile-release = "wasm-release"
+js-minify = true
+
+[profile.wasm-release]
+inherits = "release"
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"

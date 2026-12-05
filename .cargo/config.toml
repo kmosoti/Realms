@@ -1,0 +1,6 @@
+[alias]
+xtask = "run --locked --package xtask --"
+
+# Keep the wasm filename identical for direct Cargo builds and cargo-leptos.
+[env]
+LEPTOS_OUTPUT_NAME = "realms"
