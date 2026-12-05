@@ -1,12 +1,14 @@
 # Realms UI and UX Strategy
 
-December 4, 2026
+December 5, 2026
 
 Two readers open the same benchmark. One wants to know whether FabricO11y can reconstruct an incident. The other wants to know how much storage the design will consume. The most valuable moment in Realms is when they can point to the same measurement and say where their judgments part company.
 
 Give each published work a front door and each cited passage an address. A reader who arrives through either should be able to find the other, follow a different interpretation, and return to the exact place they left. The Library, Atlas, reading room, Studio, Archive, and Curators serve different parts of that journey. A reader should be able to finish it without learning the names of all six.
 
 The browser prototype uses sample works and local drafts. In FabricO11y or Latent Intelligence, open **Shared field note → Compare passages** to read two attributed excerpts beside one evidence revision. Try it in an older edition to see the earlier text. The Rust service separately supports immutable evidence and edition publication. Live cross-work queries, shared editing, access control, and delegated AI review are proposed capabilities. [Prototype and service](../README.md)
+
+The examples using run 43 illustrate proposed workflows with fictional measurements. The snapshots show the browser prototype with sample data.
 
 ## Discovery and wayfinding
 
@@ -16,6 +18,12 @@ The browser prototype uses sample works and local drafts. In FabricO11y or Laten
 4. **Search results with reasons.** Show the matching passage for a text hit, the byline for a curator match, and the relationship for a shared-source match. Keep the query editable after an empty result and let the reader remove one filter.
 5. **Unexpected connections.** Offer a single detour that names the link, such as *Also cites run 43*. Give people a way to dismiss the suggestion. A topic match and a citation deserve different labels.
 
+> **Example search result** · A search for “incident replay” finds *FabricO11y Architecture*, edition 3, chapter 2. Below the matching excerpt, a link reads **Also cites run 43** and leads to the independent review.
+
+![Two Engineering results in the Library: FabricO11y and Layer Engineering, with distinct covers and curator bylines.](images/ui-ux/library.png)
+
+*Prototype snapshot. The Library uses a consistent card layout to make the works easy to scan.*
+
 ## Reading and judgment
 
 6. **A comfortable line of text.** Let readers adjust type size, line spacing and measure while retaining the passage in view. Footnote markers should enlarge with the text. Let long equations or tables scroll within their own region.
@@ -23,6 +31,8 @@ The browser prototype uses sample works and local drafts. In FabricO11y or Laten
 8. **A traceable quotation.** Store the edition, exact words and enough surrounding text to disambiguate repeated phrases. If an edited passage has two plausible matches, keep the original edition available and ask the annotator to choose. The Web Annotation model specifies quote, prefix and suffix selectors. [W3C Web Annotation](https://www.w3.org/TR/annotation-model/#text-quote-selector)
 9. **Evidence quality in ordinary language.** Show what was measured, under which conditions, who supplied it and which question it leaves open. A missing locator, inaccessible source and unreviewed interpretation each call for different wording.
 10. **A place to leave a question.** Pin an excerpt and a private question in the margin. Distinguish a private note from a proposed public correction at the point of writing. Let the reader quote either into a later draft by choice.
+
+> **Example citation** · “Recovery completed in 18 seconds [1].” Opening [1] shows *Run 43 · revision 1 · recovery table, row 6* and the test condition *warm start*. The reader pins a private note to the sentence: “Do we have a cold-start run?”
 
 ## Comparison and exploration
 
@@ -32,6 +42,12 @@ The browser prototype uses sample works and local drafts. In FabricO11y or Laten
 14. **Read a relationship in the Atlas.** Select an edge to read a sentence giving its endpoints, direction, predicate and edition. Expand one neighborhood at a time. Keep Flat, tilted orthographic 2.5D, and a text list on the same selection. The camera’s height carries no evidentiary rank.
 15. **Leave a trail across works.** Keep a short, editable sequence of the passages a reader pinned and the question each helped answer. Let them reopen the route in either direction or export it. Treat private navigation history and a deliberately shared trail as separate records.
 
+> **Example comparison** · Two curators cite run 43. One recommends retaining events for replay. The other recommends transactional state to stay within the storage limit. Selecting **Storage limit** highlights the second curator’s stated reason and leaves the benchmark itself in view.
+
+![The shared field note at revision 0.3 above side-by-side excerpts from FabricO11y and Latent Intelligence. Each excerpt shows its curator, edition and chapter.](images/ui-ux/compare-passages.png)
+
+*Prototype snapshot. Both excerpts use the same sample field note. Each keeps its own byline and edition.*
+
 ## Writing, collaboration and AI
 
 16. **Write first or assemble first.** A curator can begin with a paragraph and cite a selection, or collect sources and arrange them into an outline. Keep ordinary prose editable in either order. Test where asking for structured evidence interrupts a train of thought.
@@ -39,6 +55,12 @@ The browser prototype uses sample works and local drafts. In FabricO11y or Laten
 18. **Review in place.** Show a proposed edit, its author, reason and base passage. Accepting a wording change and endorsing its evidence are separate actions. Preserve dissent and let the curator undo a draft decision.
 19. **A bounded assignment for an AI.** A curator might ask “Find counterexamples in these three sources.” Show the allowed evidence, actions and publication authority before the run. Return individual proposals with passages, execution identity and an option to edit or dismiss each. Record who accepted a proposal. [Microsoft Research on human–AI interaction](https://www.microsoft.com/en-us/research/publication/guidelines-for-human-ai-interaction/), [W3C provenance model](https://www.w3.org/TR/prov-dm/)
 20. **Independent reading before discussion.** In a reading group, invite each person to mark the passage that changed their mind before revealing others’ marks. Members choose what to publish. A private or unanswered response contributes no vote to an apparent consensus.
+
+> **Example review** · A curator asks an AI to check three runs for cold starts. It proposes adding “warm starts only” to a paragraph and cites the run conditions. The curator accepts the wording. The proposal keeps its attribution and the evidence remains separately reviewable.
+
+![A Studio draft titled Cold-start replay with intent, selected concepts and a preview.](images/ui-ux/studio.png)
+
+*Prototype snapshot. Studio previews the title and selected concepts for a local draft.*
 
 ## Publication, change and return
 
@@ -48,6 +70,12 @@ The browser prototype uses sample works and local drafts. In FabricO11y or Laten
 24. **Resume a thought.** Restore the edition, passage and unresolved question. If a newer edition exists, offer to compare changes at that place. Interruption experiments give a reason to test context cues on return. Test whether the personal question helps readers recover the original evidence more often than a chapter title alone. [Altmann and Trafton on resuming interrupted tasks](https://escholarship.org/uc/item/18b4r661)
 25. **A portable edition.** Let a reader print or download a packet with the work, release date, numbered citations and a manifest of included sources. List unavailable or restricted material only to the extent the reader may see it. A citation must remain intelligible on a sheet of paper.
 
+> **Example correction** · Run 43 was corrected from 18 to 21 seconds. A link to edition 2 still opens the 18-second citation. **View correction** opens the revised source and identifies any later editions that cite it.
+
+![The Archive lists editions 3, 2 and 1. Edition 2 is expanded with a Read edition 2 button.](images/ui-ux/archive.png)
+
+*Prototype snapshot. A reader can open edition 2 directly from the Archive.*
+
 ## Visual identity and movement
 
 26. **Recognize the work across contexts.** Give each Monograph one distinctive cover motif. Repeat its title, edition and byline in the reader and Archive. A shared line weight and a small orbital mark give Realms a family resemblance without placing the logo on every control.
@@ -55,6 +83,12 @@ The browser prototype uses sample works and local drafts. In FabricO11y or Laten
 28. **Compose for the task.** Use the Library grid for recognizing works, a single column for sustained reading and aligned rows for matching evidence. On a phone, stack the two interpretations beneath their common source. Reserve enclosures for information that belongs together.
 29. **Color and symbols.** Use accent color to locate the active item. Pair a labeled arrow with a directional citation, and use a text label for a shared source. Check diagrams in monochrome and in each theme. Typography, sample size and uncertainty should remain legible for opposing accounts. [WCAG on use of color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)
 30. **Motion with an identifiable destination.** In the Atlas, keep the selected node and its neighbors identifiable while the camera tilts. Stop on arrival. Give reduced-motion users the same final positions immediately. Animated-chart studies motivate testing object tracking. They establish no benefit for tilt in this particular graph. [Heer and Robertson](https://idl.cs.washington.edu/files/2007-AnimatedTransitions-InfoVis.pdf)
+
+> **Example view change** · Select **Evidence** in Flat view and switch to Tilted. Evidence stays selected, with its neighbors and related works still in view. With reduced motion, the camera snaps to the final position.
+
+![The Atlas in Tilted view with Evidence selected, related works and linked concepts in the adjacent panel.](images/ui-ux/atlas.png)
+
+*Prototype snapshot. The Atlas shows the selected concept on the graph and repeats its neighbors in the adjacent panel.*
 
 ## Access, language and control
 
@@ -64,6 +98,12 @@ The browser prototype uses sample works and local drafts. In FabricO11y or Laten
 34. **Who can see and change a work.** Put audience and allowed actions beside sharing and publishing. A curator’s profile should identify contributions and relevant reviews. Review status belongs to the assessed revision. Identity and role alone establish neither accuracy nor access to a source.
 35. **Attention by invitation.** Follow a claim, question or work and choose which changes merit a notification. A correction to a cited measurement and a cover change have different consequences. Let a reader batch updates or stop following from the update itself.
 
+> **Example keyboard path** · Activate **Shared field note**, tab to **Compare passages**, then press Enter. Both excerpts follow the source in reading order. Press Space to close the comparison with focus still on the same control.
+
+![At a phone width, the focused Compare passages control is followed by the two excerpts stacked vertically.](images/ui-ux/compare-passages-mobile.png)
+
+*Prototype snapshot at a 360 CSS-pixel viewport. The excerpts stack in the same order as the desktop comparison.*
+
 ## Feedback, resilience and cost
 
 36. **Visible save boundaries.** Distinguish an in-memory change, a browser save and a server-confirmed edition. Preserve the text after a failure and offer retry or export. For a deleted private annotation, keep an undo action within reach.
@@ -71,6 +111,8 @@ The browser prototype uses sample works and local drafts. In FabricO11y or Laten
 38. **Immediate local feedback.** Search typing, bookmarks and Atlas selections should respond at the control being used. The current search rebuilds cards on input and the Atlas remounts on selection. Measure those paths before choosing an index, a new renderer or a background thread.
 39. **Offline reading with a named boundary.** Let someone keep an allowed edition on their device and inspect what it contains. A saved citation can survive when its external source is unreachable. Reconnection should offer pending work for review and show when the service acknowledges it.
 40. **Respect the cost of participation.** Benchmark on a modest phone, with a long catalog, a dense neighborhood and a large personal notebook. Measure time to usable text and to the next paint after input. Record whether the reader still reached the right evidence. A fast route to the wrong revision fails the task.
+
+> **Example offline status** · “Edition 2 is available on this device. The linked benchmark needs a connection.” The reader can still quote the cached passage with its edition number. If saving a note fails, the text stays in the editor with **Retry** and **Copy note**.
 
 ## An investigation in FabricO11y
 
