@@ -54,22 +54,41 @@ export function editionChapters(
   ];
 }
 
-export function fieldNote(edition: EditionNumber) {
-  switch (edition) {
-    case 1:
-      return {
-        revision: "0.1",
-        text: "Compare signal coverage across the two service paths.",
-      };
-    case 2:
-      return {
-        revision: "0.2",
-        text: "Record which measurements came from the same service path before comparing their coverage.",
-      };
-    case 3:
-      return {
-        revision: "0.3",
-        text: "Pair each observation with its service path and collection conditions so readers can check the comparison.",
-      };
-  }
+export interface FieldNote {
+  revision: string;
+  text: string;
+  passages: { bookId: string; edition: EditionNumber; chapterIndex: number }[];
+}
+
+const fieldNotes: FieldNote[] = [
+  {
+    revision: "0.1",
+    text: "Compare signal coverage across the two service paths.",
+    passages: [
+      { bookId: "fabric", edition: 1, chapterIndex: 0 },
+      { bookId: "latent", edition: 1, chapterIndex: 0 },
+    ],
+  },
+  {
+    revision: "0.2",
+    text: "Record which measurements came from the same service path before comparing their coverage.",
+    passages: [
+      { bookId: "fabric", edition: 2, chapterIndex: 0 },
+      { bookId: "latent", edition: 2, chapterIndex: 0 },
+    ],
+  },
+  {
+    revision: "0.3",
+    text: "Pair each observation with its service path and collection conditions so readers can check the comparison.",
+    passages: [
+      { bookId: "fabric", edition: 3, chapterIndex: 2 },
+      { bookId: "latent", edition: 3, chapterIndex: 2 },
+    ],
+  },
+];
+
+export function fieldNote(bookId: string, edition: EditionNumber) {
+  return fieldNotes.find((note) =>
+    note.passages.some((passage) => passage.bookId === bookId && passage.edition === edition),
+  );
 }

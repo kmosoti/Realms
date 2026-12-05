@@ -10,11 +10,11 @@ A **Monograph** is a curated work with its own purpose, narrative, and conclusio
 
 Realms is in the design stage. The first investigation asks what readers gain when they can trace a claim to the exact evidence its curator used and compare it with another account of the same subject. [Read the initial design investigation.](docs/monographs.md)
 
-The library design follows the same question from discovery through reading, evidence, and editions. [Read the library design.](docs/library-design.md)
+The library design follows a reader from discovery to a cited edition. The UI strategy explores first visits, conflicting interpretations, authorship, access, typography, and performance. [Library design](docs/library-design.md) · [UI and UX strategy](docs/ui-ux-strategy.md)
 
 ## Run the UI Prototype
 
-The TypeScript and Tailwind CSS prototype uses sample Monographs to demonstrate the Library, Atlas, reading room, Studio, Archive, and Curators. Open FabricO11y to follow a citation to its evidence, then use the Archive to read an earlier edition. In the Atlas, switch between **Flat** and **Tilted**, or add a concept to a Studio draft. Drafts, bookmarks, annotations, and preferences are saved in the browser.
+The TypeScript and Tailwind CSS prototype uses sample Monographs to demonstrate the Library, Atlas, reading room, Studio, Archive, and Curators. Open FabricO11y, follow **Shared field note**, then choose **Compare passages** to read how two works frame the same evidence revision. Open an earlier edition in the Archive to compare its original passages. In the Atlas, switch between **Flat** and **Tilted**, or add a concept to a Studio draft. Drafts, bookmarks, annotations, and preferences are saved in the browser.
 
 ```sh
 npm --prefix prototype ci

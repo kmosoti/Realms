@@ -593,6 +593,38 @@ textarea {
 .transclusion p {
   margin-top: 7px;
 }
+.passage-comparison {
+  margin-block-start: 1rem;
+  border-block-start: 1px solid var(--line);
+}
+.passage-comparison summary {
+  padding-block: 0.55rem;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+.passage-comparison summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.passage-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24ch), 1fr));
+  gap: 1.25rem;
+  padding-block: 0.6rem;
+}
+.passage-pair figcaption span,
+.passage-pair figcaption strong {
+  display: block;
+}
+.passage-pair figcaption span {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.passage-pair blockquote {
+  margin-block-start: 0.55rem;
+  font: 1.05rem/1.55 var(--serif);
+}
 .text-link {
   display: flex;
   align-items: center;

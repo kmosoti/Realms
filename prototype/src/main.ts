@@ -5,6 +5,7 @@ import {
   fieldNote,
   isEdition,
   latestEdition,
+  type FieldNote,
 } from "./editions.js";
 import { readSavedState, storageKey, themes } from "./saved-state.js";
 import { books, subjects, links, editions } from "./data.js";
@@ -116,14 +117,36 @@ function library() {
   const b = getBook();
   return `${heading("The library", "A universe of knowledge. Many perspectives.", btn("New monograph", "new-draft", { icon: "plus", primary: true }))}<section class="resume-panel"><div><p class="eyebrow flex items-center gap-2">${icon("reader")} Continue reading</p><h2>${esc(b.name)}</h2><p class="muted text-sm">${esc(b.chapters[Math.min(saved.chapter, b.chapters.length - 1)].title)} · Chapter ${saved.chapter + 1} of ${b.chapters.length}</p><div class="progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="${b.chapters.length}" aria-valuenow="${saved.chapter + 1}"><span style="width:${((saved.chapter + 1) / b.chapters.length) * 100}%"></span></div></div>${btn("Resume reading", "read-edition", { value: String(latestEdition), icon: "arrow" })}</section><section class="library-tools"><label class="search-box">${icon("search")}<input id="query" type="search" placeholder="Search titles, subjects, or curators" aria-label="Search monographs" value="${esc(query)}"></label><div class="filter-row" role="group" aria-label="Filter monographs">${["All", "Engineering", "Research", "Science", "Bookmarked"].map((c) => `<button class="chip ${category === c ? "selected" : ""}" data-action="category" data-value="${c}" aria-pressed="${category === c}">${c}</button>`).join("")}</div></section><section id="books-section">${libraryCards()}</section>${saved.drafts.length ? `<section class="draft-list"><div class="section-line"><h2>Your drafts</h2><span class="muted text-sm">${saved.drafts.length} unpublished</span></div>${saved.drafts.map((d) => `<button class="draft-row" data-action="edit-draft" data-value="${esc(d.id)}"><div><p class="eyebrow">Draft</p><h3>${esc(d.title)}</h3><p class="muted text-sm">${d.subjects.length} selected concepts</p></div>${icon("arrow")}</button>`).join("")}</section>` : ""}`;
 }
+function sharedFieldNote(note: FieldNote) {
+  const passages = note.passages.map(({ bookId, edition, chapterIndex }) => {
+    const book = books.find((item) => item.id === bookId)!;
+    const chapter = editionChapters(book, edition)[chapterIndex];
+    return `<figure>
+      <figcaption>
+        <strong>${esc(book.name)}</strong>
+        <span>${esc(book.curator)} · Edition ${edition}</span>
+        <span>Chapter ${chapterIndex + 1} · ${esc(chapter.title)}</span>
+      </figcaption>
+      <blockquote>${esc(chapter.body[0])}</blockquote>
+    </figure>`;
+  });
+  return `<section class="transclusion" id="field-note" tabindex="-1">
+    <p class="eyebrow">Sample artifact · Revision ${esc(note.revision)}</p>
+    <h3>Shared field note</h3>
+    <p>${esc(note.text)}</p>
+    <details class="passage-comparison">
+      <summary>Compare passages</summary>
+      <div class="passage-pair">${passages.join("")}</div>
+    </details>
+  </section>`;
+}
 function reader() {
   const book = getBook();
   const chapters = editionChapters(book, edition);
   const index = edition === latestEdition ? saved.chapter : 0;
   const chapter = chapters[index];
   const topic = subjects.find((subject) => subject.id === book.subjects[0])!;
-  const hasFieldNote = book.id === "fabric" || book.id === "latent";
-  const note = fieldNote(edition);
+  const note = fieldNote(book.id, edition);
   const notes = saved.annotations.filter(
     (annotation) =>
       annotation.book === book.id &&
@@ -174,23 +197,12 @@ function reader() {
         <h2>${esc(chapter.title)}</h2>
         <div class="prose-copy">
           ${chapter.body.map((paragraph) => `<p>${esc(paragraph)}</p>`).join("")}
-          ${lens !== "Minimal" && hasFieldNote ? '<a class="text-link" href="#field-note">Shared field note</a>' : ""}
+          ${lens !== "Minimal" && note ? '<a class="text-link" href="#field-note">Shared field note</a>' : ""}
         </div>
         ${
           lens !== "Minimal"
             ? `
-          ${
-            hasFieldNote
-              ? `
-            <section class="transclusion" id="field-note" tabindex="-1">
-              <p class="eyebrow">Sample artifact · Revision ${note.revision}</p>
-              <h3>Shared field note</h3>
-              <p>${esc(note.text)}</p>
-              <p class="muted text-sm">Shared by FabricO11y and Latent Intelligence.</p>
-            </section>
-          `
-              : ""
-          }
+          ${note ? sharedFieldNote(note) : ""}
           ${
             lens !== "Evidence"
               ? `
@@ -200,7 +212,7 @@ function reader() {
               <p>${esc(topic.description)}</p>
             </div>
           `
-              : hasFieldNote
+              : note
                 ? ""
                 : '<p class="muted text-sm mt-6">No evidence attached to this chapter.</p>'
           }
