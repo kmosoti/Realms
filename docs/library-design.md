@@ -24,6 +24,8 @@ Show the edition and its curators beside the work's title. An Archive link can o
 
 Use the catalog for browsing and give the reading room a narrow text column. Warm paper, fine rules, and muted covers distinguish the works while the titles remain easy to scan. Use shared color and type tokens across views, keep keyboard focus visible, and honor reduced-motion preferences. Check the rendered layout at narrow and wide widths, including the path from a claim to its source and back. [Hallmark](https://github.com/Nutlope/hallmark/blob/04977e15f3dfd6ee4b74c887dac3eb52665d6c92/skills/hallmark/SKILL.md), [Impeccable](https://github.com/pbakaus/impeccable/blob/7d273a03d10623200a970bd782fdf0b9b7607469/skill/SKILL.src.md)
 
+The [UI and UX strategy](ui-ux-strategy.md) documents the perception research, CSS decisions, and performance priorities for this design.
+
 ## Atlas Projection
 
 The Atlas projects fixed concept coordinates into flat and tilted views. Orthographic projection keeps the scale independent of depth, while upright labels and keyboard controls let readers follow the same links in either view. Height gives the diagram depth. The selected concept and its edges carry the relationship cues. The camera moves when a reader switches views and snaps directly to the new view when reduced motion is enabled. [Three.js orthographic camera](https://threejs.org/docs/pages/OrthographicCamera.html)
