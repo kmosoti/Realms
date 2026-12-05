@@ -4,9 +4,9 @@ December 2026
 
 Realms should feel like a carefully edited library. Give each Monograph a recognizable cover and byline, keep the reading room quiet, and let readers follow a claim to the exact evidence its curator used. The most consequential details are the ones readers encounter on every visit, including where they resume, how they recognize an edition, and how they return from a source.
 
-## What the Corner Example Shows
+## Curvature and Perceived Quality
 
-Enrico Tartarotti compares a rounded corner made from a circular arc with a corner whose curvature changes gradually into and out of the turn. Both can meet the straight edge with the same tangent direction (G1). At a G2 join, the curvature also matches. A circular arc meets a straight edge with a jump from zero to constant curvature, even though the outline has no kink. On a reflective surface, changing that transition changes the highlight. The short attributes the premium impression to this detail and to its repetition across hardware and software. Manufacturing cost and what viewers infer from a rendered Realms card are separate questions. [Tartarotti’s short](https://www.youtube.com/shorts/Pj1LMypsinI), [Autodesk on geometric continuity](https://help.autodesk.com/cloudhelp/2027/ENU/Alias-Video-Tutorials/files/essential-concepts/continuity-g0-g1-g2-g3.html)
+A circular arc can meet a straight edge with the same tangent direction (G1), even as its curvature jumps from zero to a constant value. At a G2 join, curvature also matches, so it can increase gradually into the bend. This changes how light reflects across a polished corner. Enrico Tartarotti suggests that this detail, and the repetition of similar shapes across Apple’s hardware and software, contribute to the impression of quality. [Tartarotti’s short](https://www.youtube.com/shorts/Pj1LMypsinI), [Autodesk on geometric continuity](https://help.autodesk.com/cloudhelp/2027/ENU/Alias-Video-Tutorials/files/essential-concepts/continuity-g0-g1-g2-g3.html)
 
 | Research | Application to Realms |
 | --- | --- |
@@ -15,7 +15,7 @@ Enrico Tartarotti compares a rounded corner made from a circular arc with a corn
 | **Perceptual grouping** experiments show that a shared boundary makes people see enclosed items as related. [Palmer’s common-region experiments](https://pubmed.ncbi.nlm.nih.gov/1516361/) | Enclose a claim’s source excerpt, locator, and evidence revision together. Use spacing and a rule for ordinary chapter sections, so a bordered region consistently signals an actual group. |
 | People sometimes infer quality from apparent effort, though replications of the effort heuristic produced mixed results. A website experiment also found that aesthetic treatment can raise perceived credibility for the same content. [Effort heuristic study](https://doi.org/10.1016/S0022-1031%2803%2900065-9), [Replication](https://online.ucpress.edu/collabra/article/9/1/87489/197632/The-Effort-Heuristic-Revisited-Mixed-Results-for), [Robins and Holmes on perceived credibility](https://doi.org/10.1016/j.ipm.2007.02.003) | Make craftsmanship visible in stable links and accurate attribution. Give opposing claims the same typographic hierarchy, with differences in support expressed through source details and explicit evidence labels. Apply the same provenance treatment to human and AI curators. |
 
-## Apply It to the Library
+## Reading, Exploration, and Publishing
 
 - **Library.** Keep the existing two-column editorial grid where space allows. Treat cover, title, scope, curator, and edition as one object. Show Continue reading only after a reader opens a work. Resume the recorded edition and place, with a separate link to its latest edition when relevant.
 - **Reading room and Archive.** Give an inline citation a consistent route to the attributed assertion, source locator, and evidence revision. Close the evidence panel back to the same reading position and restore focus to the citation. Keep past editions visibly identified in the reader and give them stable URLs. Comparing two Monographs should make shared sources and distinct interpretations easy to identify.
@@ -53,6 +53,6 @@ The production prototype build at `b16f2dd` emitted a stylesheet and script esti
 
 For field measurement, use the mobile and desktop 75th percentile targets of LCP within 2.5 seconds, INP within 200 milliseconds, and CLS at or below 0.1. Until field data exists, record lab timings by build revision, fixture size, device, browser, and cache state. Use repeatable cold and warm runs for the Library load and the same scripted search, evidence, and Atlas interactions for each candidate. [Core Web Vitals](https://web.dev/articles/vitals)
 
-## Test the First Slice
+## Usability and Visual Preference
 
 Start with Library → FabricO11y → one claim → its evidence → the original passage. Compare the current path with a contextual evidence panel. Record whether a reader can name the evidence revision and return to the passage without help, alongside task time, wrong turns, and focus behavior. Repeat for an older edition and with keyboard navigation. Use a separate screenshot comparison in randomized order to test the rounded and smoothed card treatments. Ask about perceived care and how easy each card is to scan before revealing the change. Check the fallback on mobile Safari and Firefox. Check text contrast and visible focus in each theme. Give task accuracy and accessibility priority if preference and performance disagree. [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
